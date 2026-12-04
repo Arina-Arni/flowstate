@@ -4,6 +4,7 @@ import Canvas from './components/Canvas.jsx';
 import { FlowContext } from './components/FlowContext.js';
 import Inspector from './components/Inspector.jsx';
 import OutputPanel from './components/OutputPanel.jsx';
+import QuickBuild from './components/QuickBuild.jsx';
 import RunPanel from './components/RunPanel.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import Toasts from './components/Toasts.jsx';
@@ -68,6 +69,9 @@ export default function App() {
   const [toasts, setToasts] = useState([]);
   const [slowMo, setSlowMo] = useState(true);
   const [saveState, setSaveState] = useState('saved');
+  const [quickOpen, setQuickOpen] = useState(false);
+  const quickOpenRef = useRef(false);
+  quickOpenRef.current = quickOpen;
 
   const workflow = store.workflows.find((w) => w.id === store.activeId) || store.workflows[0];
   const analysis = useMemo(() => analyzeWorkflow(workflow), [workflow]);
@@ -317,6 +321,7 @@ export default function App() {
   // Ctrl/Cmd + Enter runs the workflow.
   useEffect(() => {
     const onKey = (e) => {
+      if (quickOpenRef.current) return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
         handleRun();
@@ -352,6 +357,17 @@ export default function App() {
     [openWorkflow, toast],
   );
 
+  const closeQuick = useCallback(() => setQuickOpen(false), []);
+  const handleQuickCreate = useCallback(
+    (result) => {
+      openWorkflow(result.workflow);
+      setQuickOpen(false);
+      const n = result.workflow.nodes.length - 1;
+      toast(`Built ${n} steps from your sentence. Press Run to try it.`, 'success', '✨ Workflow created');
+    },
+    [openWorkflow, toast],
+  );
+
   const ctxValue = useMemo(
     () => ({ statusMap: nodeStatus, issuesByNode: analysis.issuesByNode, order: analysis.order }),
     [nodeStatus, analysis],
@@ -374,6 +390,7 @@ export default function App() {
           onImport={handleImport}
           onRun={handleRun}
           onShowProblems={() => setTab('run')}
+          onQuickBuild={() => setQuickOpen(true)}
         />
         <div className="main">
           <Sidebar
@@ -388,6 +405,7 @@ export default function App() {
               toast(`Added "${tpl.name}" from templates.`, 'info');
             }}
             onAddStep={(kind) => addStep(kind)}
+            onQuickBuild={() => setQuickOpen(true)}
           />
           <Canvas
             workflow={workflow}
@@ -460,6 +478,7 @@ export default function App() {
             </div>
           </aside>
         </div>
+        {quickOpen && <QuickBuild onClose={closeQuick} onCreate={handleQuickCreate} />}
         <Toasts toasts={toasts} onDismiss={(id) => setToasts((t) => t.filter((x) => x.id !== id))} />
       </div>
     </FlowContext.Provider>

@@ -4,9 +4,13 @@ import { DRAG_TYPE } from './Canvas.jsx';
 
 const RUN_LABEL = { success: 'last run ok', failed: 'last run failed', blocked: 'blocked' };
 
-export default function Sidebar({ workflows, activeId, runs, onSelect, onNew, onTemplate, onAddStep }) {
+export default function Sidebar({ workflows, activeId, runs, onSelect, onNew, onTemplate, onAddStep, onQuickBuild }) {
   return (
     <aside className="sidebar">
+      <button type="button" className="magic-card" onClick={onQuickBuild}>
+        <b>✨ Build from a sentence</b>
+        <small>Describe what should happen in plain English and get a ready-made workflow.</small>
+      </button>
       <section>
         <div className="section-title">
           <span>Workflows</span>

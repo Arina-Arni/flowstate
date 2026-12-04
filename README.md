@@ -15,6 +15,22 @@ Built for **Glitch the Forkship · Problem 15 (FlowState)** in a 5-hour hackatho
 5. Open **Big order alert (needs fixing)**. It has two deliberate bugs:
    - It refuses to run and tells you exactly which step has an empty message. Click the link, fill it in.
    - Run again. *Shout the customer name* fails with: `Field "customerName" was not found in the input. Available fields: orderId, customer, amount…`. Change the field to `customer` and run: it now succeeds.
+6. Press **✨ Describe it** and type what should happen, for example:
+   *"When someone signs up, if the plan is pro create a high priority task to call them and send a success alert, otherwise mark them as nurture"*.
+   FlowState shows what it understood, then builds the workflow on the canvas, ready to run.
+
+## ✨ Describe it: plain English → workflow
+
+![Describe it dialog showing the steps FlowState understood from a sentence](docs/screenshot-describe.jpg)
+
+Write a workflow the way you would say it. FlowState recognises:
+
+- **Triggers:** "when a new note arrives", "when someone signs up", "when a new order comes in", or a manual run
+- **Actions:** "clean up / uppercase / lowercase / shorten the title", "set stage to …", "mark them as …", "create a high priority task to call them due tomorrow", "notify me", "send a success alert", "wait 2 seconds"
+- **One branch:** "if the plan is pro …, otherwise …", "if the amount is over 100 …"
+- **Quoted text** is used as-is: `notify me "Order shipped!"`
+
+It shows a preview of every step it understood, and lists anything it did not understand instead of guessing. The parser is **rule-based and runs entirely in the browser** (`src/engine/describe.js`): no AI service, no API key, and nothing leaves your machine. That keeps the demo reliable offline.
 
 ## Features
 
@@ -30,7 +46,7 @@ Built for **Glitch the Forkship · Problem 15 (FlowState)** in a 5-hour hackatho
 | **Stretch:** conditional branches | ✅ If / else step with Yes and No outputs; the untaken branch is skipped |
 | **Stretch:** export/import workflows as JSON | ✅ Export JSON / Import buttons (imports are validated and get fresh ids) |
 
-Extras: 3 templates (including a deliberately broken one for debugging), run history per workflow, `{{placeholder}}` templating with clickable field suggestions, loop detection, warnings for steps that are not connected, enable/disable switch, `Ctrl + Enter` to run.
+Extras: **✨ Describe it** (plain-English sentence → workflow), 3 templates (including a deliberately broken one for debugging), run history per workflow, `{{placeholder}}` templating with clickable field suggestions, loop detection, warnings for steps that are not connected, enable/disable switch, `Ctrl + Enter` to run.
 
 ![A failed run: the failing step is red and the log explains why](docs/screenshot-error.jpg)
 
@@ -53,12 +69,13 @@ src/
     actions.js       every step type: form fields, summary, validation and run()
     engine.js        analyzeWorkflow() static checks · runWorkflow() execution
     templates.js     node/edge/workflow factories and the 3 starter templates
+    describe.js      "Describe it": rule-based plain-English → workflow parser
     samples.js       built-in sample records for the "new sample record" trigger
     storage.js       localStorage persistence and JSON import/export
     util.js          ids, {{placeholder}} templates, field paths
   components/        React UI: canvas, step node, inspector, run panel, output
   App.jsx            state, wiring and run orchestration
-tests/engine.test.js end-to-end engine tests for every template, branching, errors, import/export
+tests/              engine tests (templates, branching, errors, import/export) and parser tests
 ```
 
 **Execution model.** The engine orders the steps topologically from the trigger. A step runs when at least one incoming connection is active: its source succeeded and, for an If / else source, the connection is on the chosen branch. Each step receives its parent's output, so data flows down the graph. The first failing step stops the run and the rest are marked *skipped*. Before running, `analyzeWorkflow` checks the trigger, every step's config, loops, and steps that are not connected.

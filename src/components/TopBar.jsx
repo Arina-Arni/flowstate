@@ -2,7 +2,7 @@ import { useRef } from 'react';
 
 const SAVE_TEXT = { saved: 'All changes saved', saving: 'Saving…', error: 'Could not save (storage full?)' };
 
-export default function TopBar({ workflow, analysis, saveState, running, onRename, onToggleEnabled, onExport, onImport, onRun, onShowProblems }) {
+export default function TopBar({ workflow, analysis, saveState, running, onRename, onToggleEnabled, onExport, onImport, onRun, onShowProblems, onQuickBuild }) {
   const fileRef = useRef(null);
   const errors = analysis.errors.length;
   const warnings = analysis.warnings.length;
@@ -56,6 +56,9 @@ export default function TopBar({ workflow, analysis, saveState, running, onRenam
             e.target.value = '';
           }}
         />
+        <button type="button" className="btn btn-magic" onClick={onQuickBuild}>
+          ✨ Describe it
+        </button>
         <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
           Import
         </button>
